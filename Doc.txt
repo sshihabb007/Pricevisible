@@ -1,0 +1,96 @@
+Price Visibility Limitation by BERI - Plugin Documentation
+
+============================================================
+
+Thank you for using the Price Visibility Limitation by BERI plugin. This document provides a detailed overview of the plugin's features, functionality, and configuration.
+
+
+## 1. HOW IT WORKS
+
+The primary purpose of this plugin is to give you fine-grained control over who can see product prices and purchase items from your WooCommerce store.
+
+The core logic operates in two main stages:
+
+1.  **User Visibility Check:** When a page with products is loaded, the plugin first checks the status of the current user.
+    *   If the user is logged out, it hides the price and Add to Cart button.
+    *   If the user is logged in, it checks their user role and approval status (if you use a user approval plugin).
+
+2.  **Price Value Check:** If the user is approved to see prices, the plugin then checks the product's price.
+    *   If the price is set to 0, it replaces the price and Add to Cart button with a "Contact us for price" link.
+    *   If the price is greater than 0, the regular price and Add to Cart button are displayed.
+
+This entire process is governed by a set of rules that you can configure, ensuring that only the right customers see your prices.
+
+
+## 2. FEATURES
+
+*   **Price Hiding:** Hide prices and Add to Cart buttons from logged-out users and specific user roles.
+*   **Login Prompt:** Displays a "Login to see price" link for logged-out users, directing them to your login page.
+*   **Role-Based Access:** Grant price visibility to specific user roles (e.g., 'customer') while blocking others (e.g., 'subscriber').
+*   **User Approval Integration:** Automatically detects approved users from popular plugins like 'User Registration' and 'New User Approve'.
+*   **Zero-Price Product Handling:** For products with a price of 0, it hides the price and shows a customizable "Contact us for price" link.
+*   **Public Product Exceptions:** You can make specific products, categories, or brands visible to everyone, regardless of login status.
+*   **Admin Settings Page:** A user-friendly settings page (under `Settings > Price Visibility`) to configure the plugin without touching any code.
+*   **Dynamic Contact Page Link:** Easily select which page the "Contact us for price" link should point to.
+*   **Customizable Styling:** The placeholder links are styled with CSS, which can be easily modified.
+*   **SEO Friendly:** Removes price information from the product's structured data (for Google) when the price is hidden or zero, preventing SEO issues.
+
+
+## 3. NECESSARY VARIABLES & DEPENDENT PLUGINS
+
+This plugin is designed to work with the following:
+
+*   **WooCommerce (Required):** This plugin is an add-on for WooCommerce and will not function without it.
+
+*   **User Approval Plugins (Optional):** The plugin automatically checks for user approval status from the following plugins. If you don't use them, the logic will be ignored.
+    *   **User Registration by WPEverest:** Checks the user meta key `ur_user_user_status`. A value of `1` means the user is approved.
+    *   **New User Approve:** Checks the user meta key `new_user_approve_status`. A value of `approved` means the user is approved.
+
+*   **User Roles:** The plugin uses standard WordPress user roles with the following logic:
+    *   `administrator` and `shop_manager`: Can always see prices.
+    *   `customer`: Is approved to see prices by default.
+    *   `subscriber`: Is blocked from seeing prices by default.
+
+*   **Product Taxonomies (for public visibility):**
+    *   The plugin can check for product categories (`product_cat`) and brands (`product_brand`) to make them publicly visible. By default, it is configured to show products in the 'techflex' and 'techflex-sleeving-and-heatshrink' categories/brands. This list can be modified in the plugin code.
+
+
+## 4. HOW TO USE THIS PLUGIN
+
+1.  **Installation:**
+    *   Place the `price-visibility` folder in your `wp-content/plugins/` directory.
+    *   Navigate to the 'Plugins' page in your WordPress admin panel.
+    *   Activate the "Price Visibility Limitation by BERI" plugin.
+
+2.  **Configuration:**
+    *   Go to `Settings > Price Visibility` in the admin menu.
+    *   **Contact Page:** Select the page you want users to be redirected to when they click the "Contact us for price" link. This is typically your main contact page.
+    *   **Public Product IDs:** If you want specific products to be visible to all users (including logged-out users), enter their IDs here in a comma-separated list (e.g., `123, 456, 789`).
+    *   Click "Save Changes".
+
+3.  **Setting a Product Price to Zero:**
+    *   Edit any WooCommerce product.
+    *   In the 'General' tab of the 'Product data' section, set the "Regular price" to `0`.
+    *   Update the product. It will now display the "Contact us for price" link to approved users.
+
+4.  **Making a Category/Brand Public (Code Change):**
+    *   If you need to make an entire product category or brand public, you will need to edit the `price-visibility.php` file.
+    *   Find the function `is_product_publicly_visible()`.
+    *   Locate the line: `$public_terms = ['techflex', 'techflex-sleeving-and-heatshrink'];`
+    *   Add your category or brand *slug* to this array. For example: `$public_terms = ['techflex', 'my-public-category'];`
+
+
+## 5. MORE DETAILS
+
+*   **Styling (CSS):** The plugin adds inline CSS to style the placeholder links. The color is set to `#D0243C`, bold, with a line height of 13px. You can change these values in the `wp_enqueue_scripts` action in the plugin file if needed.
+
+*   **JavaScript:** A small JavaScript snippet is included to prevent duplicate "Login to see price" messages from appearing on variable product pages, ensuring a cleaner user experience.
+
+*   **Function Reference:** For developers, key functions include:
+    *   `hypex_master_price_html_logic()`: The main filter for controlling the price HTML.
+    *   `hypex_master_purchasable_logic()`: The main filter for controlling if a product can be purchased.
+    *   `is_user_approved_to_see_prices()`: Contains the logic for checking user roles and approval status.
+    *   `is_product_publicly_visible()`: Contains the logic for checking if a product is exempt from the visibility rules.
+
+============================================================
+End of Documentation
